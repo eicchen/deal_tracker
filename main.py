@@ -34,6 +34,6 @@ def fetch_openBox():
     api = BestBuyAPI()
     product = api.test_openBox(use_cache=True)
     
-if __name__ == "__main__":
+if __name__ == "__main__":      
     # main()
     fetch_openBox()

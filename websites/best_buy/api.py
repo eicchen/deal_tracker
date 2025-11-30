@@ -8,7 +8,18 @@ class BestBuyAPI:
         self.base_url = 'https://api.bestbuy.com/v1'
         self.open_box_url = 'https://api.bestbuy.com/beta/products/openBox'
         self.cache = CacheManager('bestbuy')
-
+    def check_cache(self, sku):
+        """
+        Checks cache and returns data if exists
+        TODO May have to add a lifetime check too, likely as separate func
+        """
+        try:
+            cached_data = self.cache.get(sku)
+            print(f"Retrieved SKU {sku} from cache")
+            return cached_data
+        except ValueError:
+            return None
+        
     def get_product(self, sku, use_cache=True):
         """
         Retrieve product information by SKU. 
@@ -21,14 +32,8 @@ class BestBuyAPI:
         Returns:
             Product data as dictionary
         """
-        # Try to get from cache first
-        if use_cache:
-            try:
-                cached_data = self.cache.get(sku)
-                print(f"Retrieved SKU {sku} from cache")
-                return cached_data
-            except ValueError:
-                pass
+        if use_cache and (cached_data := self.check_cache(sku)) is not None:
+            return cached_data
 
         # Make API request
         response = requests.get(
@@ -50,6 +55,13 @@ class BestBuyAPI:
 
         return data
     
+    def search_categories(self, categories = []):
+        """
+        Takes categories, returns SKUs which match
+        """
+        sku_list = []
+        return sku_list
+    
     #! Need to reformat to not be garbage
     def test_openBox(self, use_cache=True):
         req = requests.get(
@@ -60,4 +72,6 @@ class BestBuyAPI:
 
         data = req.json()
         cache_flag = self.cache.cache_into("openBox", data)
+        print(data)
+        return data
         
